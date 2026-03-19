@@ -13,7 +13,7 @@ public class ProducerConsumer {
          wait();
      }
      queue.add(item);
-     System.out.println("producer:" +item);
+     System.out.println(Thread.currentThread().getName() +"producer:" +item);
      // usage of notifyAll()
      notifyAll();
  }
@@ -25,7 +25,7 @@ public class ProducerConsumer {
          wait();
      }
      int item = queue.poll();
-     System.out.println("consumer:" + item);
+     System.out.println(Thread.currentThread().getName() +"consumer:" + item);
      // usage of notifyALl()
      notifyAll();
      return item;
@@ -33,29 +33,81 @@ public class ProducerConsumer {
     public static void main(String[] args) {
         ProducerConsumer  pc = new ProducerConsumer();
 
-    Thread producer = new Thread(() ->{
-        for (int i = 0; i <= 10; i++){
+    Thread producer1 = new Thread(() ->{
+        int i = 0;
             try{
-                pc.produce(i);
-                Thread.sleep(500);
+                while (true) {
+                    pc.produce(i++);
+                    Thread.sleep(500);
+                }
             }catch (InterruptedException e) {
                 e.printStackTrace();
             }
-        }
-    });
- Thread consumer = new Thread(() -> {
-     for (int i = 0; i <= 10; i++){
+
+    }, "Producer-1");
+
+        Thread producer2 = new Thread(() ->{
+            int i = 1000;
+                try{
+                    while (true) {
+                        pc.produce(i++);
+                    }
+                }catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+
+        }, "Producer-2");
+ Thread consumer1 = new Thread(() -> {
          try {
-             pc.consume();
-             Thread.sleep(800);
+             while (true) {
+                 int item = pc.consume();
+                 if (item == -1) {
+                     System.out.println(Thread.currentThread().getName() + "EXITING....");
+                     break;
+                 }
+                 Thread.sleep(800);
+             }
 
          } catch (InterruptedException e){
              e.printStackTrace();
          }
-     }
- });
-        producer.start();
-        consumer.start();
+ }, "Consumer-1");
+        Thread consumer2 = new Thread(() -> {
+                try {
+                    while (true) {
+                        int item = pc.consume();
+                        if (item == -1) {
+                            System.out.println(Thread.currentThread().getName() + "EXITING....");
+                            break;
+                        }
+                        Thread.sleep(600);
+                    }
+
+
+                } catch (InterruptedException e){
+                    e.printStackTrace();
+                }
+
+        }, "CONSUMER-2");
+        producer1.start();
+        producer2.start();
+        consumer1.start();
+        consumer2.start();
+
+        new Thread(()  -> {
+            try {
+                Thread.sleep(5000);
+                System.out.println("\n---- Initiating  Shutdown ----");
+                pc.produce(-1);
+                pc.produce(-1);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+        }).start();
+
 
     }
 }
+
+
