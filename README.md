@@ -4,16 +4,17 @@ A Java implementation of the classic producer–consumer synchronization problem
 
 ## Concepts demonstrated
 
-- Shared mutable state and race conditions
+- Shared mutable state and race-condition prevention
 - Bounded-buffer coordination
 - Synchronized methods
 - Waiting while a condition is not satisfied
 - Waking waiting threads with `notifyAll()`
 - Multiple producer and consumer threads
+- Coordinated shutdown using one stop signal per consumer
 
 ## Requirements
 
-- Java Development Kit (JDK)
+- Java Development Kit (JDK 8 or later)
 
 Verify your installation:
 
@@ -31,16 +32,18 @@ javac -d out src/ProducerConsumer.java
 java -cp out ProducerConsumer
 ```
 
-The program starts producer and consumer threads and prints items as they are produced and consumed. Its current demonstration uses a sentinel value to signal consumer shutdown.
+The example starts two producers and two consumers. Each producer publishes a fixed number of items. After both producers finish, the main thread adds one stop signal per consumer and waits for all threads to finish.
 
 ## How synchronization works
 
 1. Producers wait while the bounded queue is full.
-2. A producer adds an item and notifies waiting threads.
+2. A producer adds an item and calls `notifyAll()`.
 3. Consumers wait while the queue is empty.
-4. A consumer removes an item and notifies waiting threads.
+4. A consumer removes an item and calls `notifyAll()`.
+5. After producers finish, the main thread adds a stop signal for each consumer.
+6. Each consumer exits when it receives a stop signal.
 
-The condition checks use `while` loops so a thread rechecks the condition after waking.
+The condition checks use `while` loops so a thread always rechecks the condition after waking.
 
 ## Project structure
 
@@ -53,10 +56,9 @@ ProducerConsumerProblem/
 
 ## Future improvements
 
-- Replace the sentinel-based shutdown with an explicit lifecycle design.
-- Use a configurable buffer capacity.
+- Make buffer capacity and producer/consumer counts configurable.
 - Add deterministic tests for full and empty buffer conditions.
-- Demonstrate Java's `BlockingQueue` as an alternative implementation.
+- Compare this intrinsic-lock implementation with Java's `BlockingQueue`.
 
 ## License
 
